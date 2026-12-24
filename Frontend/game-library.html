@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mo-SEN Studio | Game Library</title>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy&family=Outfit:wght@400;500;600;700&family=Oxanium:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./games/lily_tic_tac_toe/vendor/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Top HUD Bar -->
+  <div id="hud-controls">
+    <div class="controls-left">
+      <button id="menu-btn" class="hidden">⬅ All Games</button>
+      <button id="leaderboard-btn" class="top-btn" type="button">
+        <svg class="control-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 21h8m-4-4v4M7 4h10v7a5 5 0 0 1-10 0V4Z"/>
+          <path d="M7 6H4v3a4 4 0 0 0 4 4m9-7h3v3a4 4 0 0 1-4 4"/>
+        </svg>
+        <span>Leaderboard</span>
+      </button>
+      <div class="status-badge" id="lidar-status">LiDAR: Checking…</div>
+      <div class="lidar-port-controls"><select id="lidar-port-select" aria-label="LiDAR COM port"><option value="">Loading COM ports…</option></select><button id="lidar-connect-btn" class="top-btn" type="button">Connect LiDAR</button></div>
+    </div>
+    <div class="controls-right">
+      <button id="sound-btn" class="top-btn" type="button">
+        <svg class="control-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+          <path class="sound-waves" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
+          <path class="sound-muted" d="m16 9 5 6m0-6-5 6"/>
+        </svg>
+        <span id="sound-label">Sound: ON</span>
+      </button>
+      <label for="ratio-select">Ratio:</label>
+      <select id="ratio-select">
+        <option value="16:10" selected>16:10</option>
+        <option value="4:3">4:3</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Floor Stage -->
+  <div id="stage-wrapper">
+    <div id="floor-container" class="ratio-16-10">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Active Gameplay HUD (Single & Multi) -->
+      <div id="game-hud" class="hidden">
+        <div class="hud-box p1-box">
+          <span id="hud-p1-name">Player 1</span>: <strong id="hud-p1-score">0</strong>
+        </div>
+        <div class="hud-box center-box">
+          <span id="hud-game-title">Game</span> • 
+          <span class="level-tag">LVL <strong id="hud-level">1</strong></span> • 
+          <span class="timer-tag">⏱ <strong id="hud-timer">60</strong>s</span>
+        </div>
+        <div class="hud-box p2-box hidden" id="hud-p2-container">
+          <span id="hud-p2-name">Player 2</span>: <strong id="hud-p2-score">0</strong>
+        </div>
+      </div>
+
+      <!-- Level Up Floating Banner -->
+      <div id="levelup-banner" class="hidden">🚀 LEVEL UP!</div>
+
+      <!-- Game launcher menu -->
+      <div id="launcher-overlay">
+        <section class="hero-section" aria-labelledby="hero-title">
+          <span class="hero-particles" aria-hidden="true"></span>
+          <span class="hero-sparkle hero-sparkle-one" aria-hidden="true">✦</span>
+          <span class="hero-sparkle hero-sparkle-two" aria-hidden="true">✦</span>
+          <span class="hero-sparkle hero-sparkle-three" aria-hidden="true">✦</span>
+          <p class="hero-kicker">Interactive Floor Games</p>
+          <h1 id="hero-title">✨ Welcome to Interactive Floor Games ✨</h1>
+          <p class="hero-actions-text">Run • Jump • Learn • Play</p>
+          <button id="start-playing-btn" class="hero-button" type="button">
+            <span>Start Playing</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </section>
+
+        <h2 class="launcher-title">Choose a Game</h2>
+        <p class="subtitle">Step on a game card or click/tap to start</p>
+        <div class="games-grid" id="games-grid"></div>
+      </div>
+
+      <!-- Pre-Game Player Name & Mode Setup Modal -->
+      <div id="setup-overlay" class="hidden">
+        <div class="modal-card">
+          <h2 id="setup-game-title">Game Setup</h2>
+          
+          <!-- Single vs Multi Selector -->
+          <div class="mode-toggle">
+            <button id="mode-single-btn" class="mode-btn active game-btn">👤 Single Player</button>
+            <button id="mode-multi-btn" class="mode-btn game-btn">👥 Multiplayer (2P)</button>
+          </div>
+
+          <!-- Player Name Inputs -->
+          <div class="input-group">
+            <label for="p1-name-input">Player 1 Name (Left Zone):</label>
+            <input type="text" id="p1-name-input" placeholder="Enter Player 1 Name" value="Player 1" maxlength="16" />
+          </div>
+
+          <div class="input-group hidden" id="p2-input-group">
+            <label for="p2-name-input">Player 2 Name (Right Zone):</label>
+            <input type="text" id="p2-name-input" placeholder="Enter Player 2 Name" value="Player 2" maxlength="16" />
+          </div>
+
+          <div class="input-group">
+            <label for="game-duration-select">Game Duration:</label>
+            <select id="game-duration-select">
+              <option value="1">1 minute</option>
+              <option value="2">2 minutes</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+            </select>
+          </div>
+
+          <div class="modal-actions">
+            <button id="start-game-btn" class="btn-primary game-btn">▶ Start Game</button>
+            <button id="cancel-setup-btn" class="game-btn">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Summary & Leaderboard Modal -->
+      <div id="gameover-overlay" class="hidden">
+        <div id="celebration-confetti" class="celebration-confetti" aria-hidden="true"></div>
+        <div class="modal-card gameover-card">
+          <h2>🏁 <span class="game-over">GAME OVER!</span></h2>
+          <p id="winner-announcement" class="winner-text"></p>
+          <div id="final-scores-summary" class="summary-box"></div>
+
+          <div id="achievement-badge" class="achievement-badge hidden" role="status" aria-live="polite">
+            <span class="achievement-medal" aria-hidden="true">🏅</span>
+            <span class="achievement-copy">
+              <span class="achievement-label">Achievement Unlocked</span>
+              <strong id="achievement-title">Game Finisher</strong>
+              <span id="achievement-description"></span>
+            </span>
+          </div>
+
+          <div id="gameover-actions" class="modal-actions gameover-actions hidden">
+            <button id="play-again-btn" class="btn-primary start-btn">↻ Play Again</button>
+            <button id="next-game-btn" class="btn-primary start-btn">▶ Next Game</button>
+            <button id="gameover-menu-btn" class="start-btn">All Games</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Leaderboard Navigation Modal -->
+      <div id="leaderboard-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title">
+        <section class="modal-card leaderboard-card">
+          <div class="leaderboard-header">
+            <h2 id="leaderboard-title">🏆 Leaderboard</h2>
+            <button id="close-leaderboard-btn" type="button" aria-label="Close leaderboard">Close</button>
+          </div>
+          <p id="leaderboard-status" role="status" aria-live="polite"></p>
+          <div id="leaderboard-list" class="leaderboard-categories"></div>
+        </section>
+      </div>
+
+
+    </div>
+  </div>
+
+  <!-- Sound Engine (Must load BEFORE games) -->
+  <script src="sound.js"></script>
+<!-- Game modules load dynamically from Frontend/games. -->
+  <!-- Use the same backend locally, and the deployed backend for GitHub Pages. -->
+  <script>
+    if (window.location.hostname.endsWith(".github.io")) {
+      window.FLOOR_BACKEND_URL = "https://interactive-f.onrender.com";
+    } else if (
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1"
+    ) {
+      window.FLOOR_BACKEND_URL = "";
+    } else {
+      window.FLOOR_BACKEND_URL = `http://${window.location.hostname}:8000`;
+    }
+  </script>
+
+
+
+  <!-- Load all game modules from the games folder before starting the library. -->
+  <script>
+    (async () => {
+      const fallback = ["road_racing.js", "dragon_dash.js", "find_me.js", "puzzle_muzzle.js", "spot_the_difference.js", "laser_dodge.js", "football_kick.js", "animal_creature.js", "tomato_cutter.js", "ocean_rescue.js", "lily_tic_tac_toe.js"];
+      const base = String(window.FLOOR_BACKEND_URL || "").replace(/\/+$/, "");
+      let files = null;
+      for (const url of [base + "/api/games", "games/manifest.json", "games/"]) {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) continue;
+          const data = await response.text();
+          try { const parsed = JSON.parse(data); files = Array.isArray(parsed) ? parsed : parsed.files; }
+          catch { files = [...data.matchAll(/href=["']([^"']+\.js)["']/gi)].map(match => decodeURIComponent(match[1])); }
+          if (Array.isArray(files) && files.length) break;
+        } catch {}
+      }
+      try {
+        const response = await fetch("games/manifest.json");
+        if (response.ok) {
+          const manifest = await response.json();
+          const localFiles = Array.isArray(manifest) ? manifest : manifest.files;
+          if (Array.isArray(localFiles)) files = [...new Set([...(files || []), ...localFiles])];
+        }
+      } catch {}
+      files = (Array.isArray(files) && files.length ? files : fallback)
+        .filter(name => typeof name === "string" && name.endsWith(".js") && !name.startsWith(".") && !name.toLowerCase().endsWith("lava_bridge.js"));
+      files.sort((a, b) => Number(b.includes("_sound.js")) - Number(a.includes("_sound.js")) || a.localeCompare(b));
+      for (const file of files) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "games/" + file.replace(/^.*\//, "");
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load game module " + file));
+          document.body.appendChild(script);
+        });
+      }
+      const engine = document.createElement("script");
+      engine.src = "main.js";
+      engine.onerror = () => console.error("Could not load the game library engine.");
+      document.body.appendChild(engine);
+    })().catch(error => console.error("Could not discover game modules:", error));
+  </script>
+</body>
+</html>

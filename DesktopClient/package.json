@@ -1,0 +1,44 @@
+{
+  "name": "mosen-studio-desktop",
+  "version": "1.0.22",
+  "private": true,
+  "description": "Local-first Mo-SEN Studio client for Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "electron .",
+    "build:backend": "pyinstaller --noconfirm --clean --distpath dist/backend --workpath build/backend Backend.spec",
+    "build:win": "npm run build:backend && electron-builder --win nsis --config electron-builder.config.cjs --publish never && node scripts/write-latest-yml.cjs",
+    "build:win:dir": "npm run build:backend && electron-builder --win dir --config electron-builder.config.cjs --publish never"
+  },
+  "dependencies": { "electron-updater": "^6.6.2" },
+  "devDependencies": { "electron": "^36.0.0", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "com.myrasglobaltech.mosenstudio",
+    "productName": "Mo-SEN Studio",
+    "asar": true,
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "preload.cjs", "package.json"],
+    "extraResources": [
+      { "from": "dist/backend/MoSENBackend", "to": "backend" },
+      { "from": "../Frontend", "to": "Frontend", "filter": ["**/*"] },
+      { "from": "build/icon.ico", "to": "app-icon.ico" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "Mo-SEN-Studio-Setup-${version}.${ext}",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
+  }
+}

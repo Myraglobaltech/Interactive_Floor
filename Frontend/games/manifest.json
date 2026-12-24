@@ -1,0 +1,15 @@
+{
+  "files": [
+    "animal_creature.js",
+    "dragon_dash.js",
+    "find_me.js",
+    "puzzle_muzzle.js",
+    "spot_the_difference.js",
+    "lily_tic_tac_toe.js",
+    "football_kick.js",
+    "laser_dodge.js",
+    "ocean_rescue.js",
+    "road_racing.js",
+    "tomato_cutter.js"
+  ]
+}

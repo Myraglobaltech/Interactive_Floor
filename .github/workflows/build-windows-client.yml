@@ -1,0 +1,67 @@
+name: Build and publish Mo-SEN Studio for Windows
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing source release tag to build
+        required: true
+        default: v1.0.22
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.release_tag }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python build dependencies
+        run: python -m pip install -r Backend/requirements.txt pyinstaller
+
+      - name: Install desktop build dependencies
+        working-directory: DesktopClient
+        run: npm install
+
+      - name: Verify release tag matches app version
+        shell: pwsh
+        run: |
+          $releaseTag = '${{ github.event.release.tag_name || inputs.release_tag }}'
+          $packageVersion = (Get-Content DesktopClient/package.json -Raw | ConvertFrom-Json).version
+          if ($releaseTag -ne "v$packageVersion") {
+            throw "Release tag $releaseTag does not match DesktopClient/package.json version $packageVersion."
+          }
+
+      - name: Build Windows installer
+        working-directory: DesktopClient
+        env:
+          MOSEN_UPDATE_FEED: https://github.com/${{ secrets.MOSEN_RELEASES_REPOSITORY }}/releases/latest/download/
+        run: npm run build:win
+
+      - name: Publish installer and update metadata to distribution repository
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ secrets.MOSEN_RELEASES_REPOSITORY }}
+          token: ${{ secrets.MOSEN_RELEASES_TOKEN }}
+          tag_name: ${{ github.event.release.tag_name || inputs.release_tag }}
+          name: Mo-SEN Studio ${{ github.event.release.tag_name || inputs.release_tag }}
+          generate_release_notes: true
+          files: |
+            DesktopClient/release/*.exe
+            DesktopClient/release/latest.yml

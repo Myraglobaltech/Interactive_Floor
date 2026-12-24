@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+build/*
+!build/
+!build/icon.ico
+dist/
+release/
+*.log
