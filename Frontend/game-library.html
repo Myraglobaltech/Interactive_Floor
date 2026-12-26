@@ -197,7 +197,7 @@
   <!-- Load all game modules from the games folder before starting the library. -->
   <script>
     (async () => {
-      const fallback = ["road_racing.js", "dragon_dash.js", "find_me.js", "puzzle_muzzle.js", "spot_the_difference.js", "laser_dodge.js", "football_kick.js", "animal_creature.js", "tomato_cutter.js", "ocean_rescue.js", "lily_tic_tac_toe.js"];
+      const fallback = ["block_jump.js", "road_racing.js", "dragon_dash.js", "find_me.js", "puzzle_muzzle.js", "spot_the_difference.js", "laser_dodge.js", "football_kick.js", "animal_creature.js", "tomato_cutter.js", "ocean_rescue.js", "lily_tic_tac_toe.js", "koi_pond.js"];
       const base = String(window.FLOOR_BACKEND_URL || "").replace(/\/+$/, "");
       let files = null;
       for (const url of [base + "/api/games", "games/manifest.json", "games/"]) {
@@ -224,7 +224,8 @@
       for (const file of files) {
         await new Promise((resolve, reject) => {
           const script = document.createElement("script");
-          script.src = "games/" + file.replace(/^.*\//, "");
+          if (["block_jump.js", "lily_tic_tac_toe.js", "koi_pond.js"].includes(file)) script.type = "module";
+          script.src = new URL("games/" + file.replace(/^.*\//, ""), document.baseURI).href;
           script.onload = resolve;
           script.onerror = () => reject(new Error("Could not load game module " + file));
           document.body.appendChild(script);

@@ -246,12 +246,14 @@ startPlayingBtn?.addEventListener("click", () => {
   }
 });
 const gameArtwork = {
+  block_jump: "cards/block-jump.png",
   road_racing: "cards/road-racing.jpg",
   dragon_dash: "cards/dragon-dash.jpg",
   find_me: "cards/find-me.svg",
   puzzle_muzzle: "cards/puzzle-muzzle.svg",
   spot_the_difference: "cards/spot-the-difference.svg",
   lily_tic_tac_toe: "cards/lily-tic-tac-toe.svg",
+  koi_pond: "cards/koi-pond.png",
   laser_dodge: "cards/laser-dodge.jpg",
   football_kick: "cards/football-kick.jpg",
   star_collector: "cards/animal-creature.jpg",
@@ -958,6 +960,7 @@ function setAspectRatio(ratio) {
     canvas.width = 1440;
     canvas.height = 900;
   }
+  currentGame?.setAspectRatio?.(ratio);
 }
 
 const urlParams = new URLSearchParams(window.location.search);

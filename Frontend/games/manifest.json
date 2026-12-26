@@ -1,11 +1,13 @@
 {
   "files": [
+    "block_jump.js",
     "animal_creature.js",
     "dragon_dash.js",
     "find_me.js",
     "puzzle_muzzle.js",
     "spot_the_difference.js",
     "lily_tic_tac_toe.js",
+    "koi_pond.js",
     "football_kick.js",
     "laser_dodge.js",
     "ocean_rescue.js",
